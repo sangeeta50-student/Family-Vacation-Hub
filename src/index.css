@@ -197,6 +197,34 @@ button {
   opacity: 0.55;
 }
 
+.trip-list-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.trip-sort-control {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.trip-sort-control select {
+  background: white;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  color: #0f172a;
+  font: inherit;
+  max-width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px;
+}
+
 .trip-list-item {
   border-radius: 14px;
   margin-bottom: 14px;

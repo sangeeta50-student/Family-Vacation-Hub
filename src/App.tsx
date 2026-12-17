@@ -38,7 +38,7 @@ import { useCloudTrips } from "./hooks/useCloudTrips";
 
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { getSessionVerificationKey } from "./lib/authSession";
-import { dateSortValue } from "./lib/dateSort";
+import { dateSortValue, sortTripsByDate } from "./lib/dateSort";
 import {
   isDeletedItem,
   markItemDeleted,
@@ -451,6 +451,19 @@ function App() {
         activities: nextActivities,
         localActivityOrderUpdatedAt: new Date().toISOString(),
       };
+    });
+  };
+
+  const sortTrips = (direction: "ascending" | "descending") => {
+    setTrips((currentTrips) => {
+      const selectedTrip = selectedTripIndex !== null ? currentTrips[selectedTripIndex] : null;
+      const sortedTrips = sortTripsByDate(currentTrips, direction);
+
+      if (selectedTrip) {
+        setSelectedTripIndex(sortedTrips.indexOf(selectedTrip));
+      }
+
+      return withTripSortOrder(sortedTrips);
     });
   };
 
@@ -1869,13 +1882,13 @@ const renderToggleButton = (
           </button>
         </div>
       </div>
+      <div className="trip-list-toolbar">
       <button
         className="primary-action"
         onClick={() =>
           setShowTripModal(true)
         }
         style={{
-          marginBottom: "20px",
           padding: "10px 16px",
           borderRadius: "8px",
           border: "none",
@@ -1886,6 +1899,25 @@ const renderToggleButton = (
       >
   ➕ New Trip
 </button>
+
+      <label className="trip-sort-control">
+        Sort trips
+        <select
+          disabled={trips.length < 2 || isTripsLoading}
+          onChange={(event) => {
+            const direction = event.target.value;
+            if (direction === "ascending" || direction === "descending") {
+              sortTrips(direction);
+            }
+          }}
+          value=""
+        >
+          <option disabled value="">Choose date order</option>
+          <option value="ascending">Date: earliest first</option>
+          <option value="descending">Date: latest first</option>
+        </select>
+      </label>
+      </div>
 
 {trips.map((trip, index) => (
   <div

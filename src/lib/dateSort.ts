@@ -1,3 +1,5 @@
+import type { Trip } from "../types/Trip";
+
 const clean = (value = "") => value
   .replace(/[\u00a0\u202f]/g, " ")
   .replace(/\s+/g, " ")
@@ -47,3 +49,29 @@ export const dateSortValue = (date?: string, time?: string): number => {
   // Unknown times follow timed entries on the same calendar date.
   return day + 86400000 - 1;
 };
+export const tripStartSortValue = (trip: Trip): number => {
+  const dates = [
+    ...(trip.flights || []).filter((item) => !item.deletedAt)
+      .map((item) => dateSortValue(item.date, item.departureTime)),
+    ...(trip.hotels || []).filter((item) => !item.deletedAt)
+      .map((item) => dateSortValue(item.checkInDate, item.checkInTime)),
+    ...(trip.cars || []).filter((item) => !item.deletedAt)
+      .map((item) => dateSortValue(item.pickupDate, item.pickupTime)),
+    ...(trip.activities || []).filter((item) => !item.deletedAt)
+      .map((item) => dateSortValue(item.date, item.time)),
+  ];
+
+  return dates.reduce((earliest, date) => Math.min(earliest, date), Number.POSITIVE_INFINITY);
+};
+
+export const sortTripsByDate = (trips: Trip[], direction: "ascending" | "descending"): Trip[] =>
+  trips
+    .map((trip) => ({ trip, start: tripStartSortValue(trip) }))
+    .sort((first, second) => {
+      // Undated trips remain last in both directions; ties retain the current order.
+      if (first.start === second.start) return 0;
+      if (!Number.isFinite(first.start)) return 1;
+      if (!Number.isFinite(second.start)) return -1;
+      return direction === "ascending" ? first.start - second.start : second.start - first.start;
+    })
+    .map(({ trip }) => trip);

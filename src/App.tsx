@@ -39,6 +39,7 @@ import { useCloudTrips } from "./hooks/useCloudTrips";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 import { getSessionVerificationKey } from "./lib/authSession";
 import { dateSortValue, sortTripsByDate } from "./lib/dateSort";
+import { groupTripsByDate } from "./lib/pastTrips";
 import {
   isDeletedItem,
   markItemDeleted,
@@ -155,6 +156,22 @@ function App() {
       setIsMfaVerified(true);
     }
   }, [mfaSessionKey]);
+
+  const [pastTripsLimit, setPastTripsLimit] = useState(2);
+  const [tripDateNow, setTripDateNow] = useState(() => new Date());
+  useEffect(() => {
+    const refreshDate = () => setTripDateNow(new Date());
+    const timer = window.setInterval(refreshDate, 60000);
+    window.addEventListener("focus", refreshDate);
+    document.addEventListener("visibilitychange", refreshDate);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshDate);
+      document.removeEventListener("visibilitychange", refreshDate);
+    };
+  }, []);
+
+  const { currentTrips, pastTrips } = groupTripsByDate(trips, tripDateNow);
 
   const handlePasswordSet =
   useCallback(async () => {
@@ -547,7 +564,7 @@ function App() {
       );
     const tripElement =
       element?.closest(
-        "[data-trip-index]"
+        "[data-trip-index][data-trip-reorderable]"
       ) as HTMLElement | null;
     const tripIndex = Number(
       tripElement?.dataset.tripIndex
@@ -1903,7 +1920,7 @@ const renderToggleButton = (
       <label className="trip-sort-control">
         Sort trips
         <select
-          disabled={trips.length < 2 || isTripsLoading}
+          disabled={currentTrips.length < 2 || isTripsLoading}
           onChange={(event) => {
             const direction = event.target.value;
             if (direction === "ascending" || direction === "descending") {
@@ -1919,7 +1936,25 @@ const renderToggleButton = (
       </label>
       </div>
 
-{trips.map((trip, index) => (
+{[
+  { past: false, entries: currentTrips },
+  { past: true, entries: pastTrips.slice(0, pastTripsLimit) },
+].map(({ past, entries }) => (
+  <section
+    aria-labelledby={past ? "past-trips-heading" : "current-trips-heading"}
+    className="trip-group"
+    key={past ? "past" : "current"}
+  >
+    <h2 id={past ? "past-trips-heading" : "current-trips-heading"}>
+      {past ? "Past trips" : "Current & upcoming trips"}
+    </h2>
+    {!entries.length && (
+      <p className="trip-group-empty">
+        {past ? "No past trips yet." : "No current or upcoming trips."}
+      </p>
+    )}
+    <div id={past ? "past-trip-list" : "current-trip-list"}>
+{entries.map(({ trip, index }, position) => (
   <div
     className={[
       "trip-list-item",
@@ -1934,6 +1969,7 @@ const renderToggleButton = (
       .filter(Boolean)
       .join(" ")}
     data-trip-index={index}
+    data-trip-reorderable={past ? undefined : "true"}
     key={trip.id || index}
     onClick={() => {
       if (didDragTrip.current) {
@@ -1953,7 +1989,8 @@ const renderToggleButton = (
       cursor: "pointer",
     }}
   >
-    <div className="trip-card-row">
+    <div className={past ? "trip-card-row past-trip-card-row" : "trip-card-row"}>
+      {!past && (
       <div
         className="trip-order-controls"
         onClick={(event) =>
@@ -1987,9 +2024,9 @@ const renderToggleButton = (
         <button
           aria-label={`Move ${trip.name} up`}
           className="trip-order-button"
-          disabled={index === 0}
+          disabled={position === 0}
           onClick={() =>
-            moveTrip(index, index - 1)
+            moveTrip(index, entries[position - 1].index)
           }
           title="Move up"
           type="button"
@@ -2001,10 +2038,10 @@ const renderToggleButton = (
           aria-label={`Move ${trip.name} down`}
           className="trip-order-button"
           disabled={
-            index === trips.length - 1
+            position === entries.length - 1
           }
           onClick={() =>
-            moveTrip(index, index + 1)
+            moveTrip(index, entries[position + 1].index)
           }
           title="Move down"
           type="button"
@@ -2012,6 +2049,7 @@ const renderToggleButton = (
           ↓
         </button>
       </div>
+      )}
 
       <TripCard
         title={
@@ -3362,6 +3400,20 @@ const renderToggleButton = (
       </div>
     )}
   </div>
+))}
+    </div>
+    {past && pastTrips.length > pastTripsLimit && (
+      <button
+        aria-controls="past-trip-list"
+        aria-label={`Show ${Math.min(2, pastTrips.length - pastTripsLimit)} more past trips`}
+        className="past-trips-more"
+        onClick={() => setPastTripsLimit((limit) => limit + 2)}
+        type="button"
+      >
+        More
+      </button>
+    )}
+  </section>
 ))}
 {showTripModal && (
   <Modal

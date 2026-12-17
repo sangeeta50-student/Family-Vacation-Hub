@@ -205,6 +205,34 @@ button {
   margin-bottom: 20px;
 }
 
+.trip-group {
+  margin-top: 24px;
+  min-width: 0;
+}
+
+.trip-group > h2 {
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+
+.trip-group-empty {
+  color: #475569;
+  margin: 0 0 16px;
+}
+
+.trip-card-row.past-trip-card-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.past-trips-more {
+  background: white;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 20px;
+}
+
 .trip-sort-control {
   align-items: center;
   display: flex;

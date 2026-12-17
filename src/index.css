@@ -31,6 +31,32 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+.password-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.password-field > input {
+  width: 100%;
+}
+
+.password-visibility-toggle {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.password-visibility-toggle input {
+  flex: 0 0 auto;
+  height: 18px;
+  margin: 0;
+  width: 18px;
+}
+
 button {
   line-height: 1.2;
   min-height: 36px;

@@ -3,6 +3,7 @@ import {
 } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
+import PasswordField from "./PasswordField";
 
 type PasswordSetupGateProps = {
   onBackToSignIn: () => void;
@@ -114,22 +115,20 @@ function PasswordSetupGate({
           family travel hub.
         </p>
 
-        <input
+        <PasswordField
           autoComplete="new-password"
           minLength={6}
           placeholder="Password"
-          type="password"
           value={password}
           onChange={(event) =>
             setPassword(event.target.value)
           }
         />
 
-        <input
+        <PasswordField
           autoComplete="new-password"
           minLength={6}
           placeholder="Confirm password"
-          type="password"
           value={confirmPassword}
           onChange={(event) =>
             setConfirmPassword(

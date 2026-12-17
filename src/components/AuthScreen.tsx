@@ -3,6 +3,7 @@ import {
 } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
+import PasswordField from "./PasswordField";
 
 function AuthScreen() {
   const [email, setEmail] =
@@ -152,11 +153,10 @@ function AuthScreen() {
           }
         />
 
-        <input
+        <PasswordField
           autoComplete="current-password"
           minLength={6}
           placeholder="Password"
-          type="password"
           value={password}
           onChange={(event) =>
             setPassword(
